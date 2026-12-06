@@ -14,7 +14,7 @@ model_name: Qwen3-0.6B-Looped
 
 # Open-Source Training/Implementation of Loop Attention for Qwen3-0.6B
 
-Hello world! I’m poodle, I wanted to share a open-source methodology of how I implemented loop attention into Qwen3-0.6B. I did not want to just hand you the weights so I also included the training script meant for qwen’s architecture.
+Hello world! I’m **thecoderwithHat**. I wanted to share an open-source methodology for implementing loop attention in Qwen3-0.6B. Rather than only sharing the weights, I’ve also included the training script for Qwen’s architecture.
 
 I hope you enjoy! 
 
@@ -23,7 +23,8 @@ This model implements **Loop Attention** on top of Qwen3-0.6B, a novel architect
 This is a custom implementation of **Loop Attention** applied to the Qwen3-0.6B architecture.
 It features a novel gating mechanism that dynamically mixes global context (from a first pass) with local windowed attention (in a second pass), aiming to improve generation coherence and context usage.
 
-**Repository:** `coolpoodle/Qwen3-0.6B-Looped`
+**Author:** [thecoderwithHat](https://github.com/thecoderwithHat)  
+**Repository:** `thecoderwithHat/Qwen3-0.6B-Looped`  
 **Base Model:** [Qwen/Qwen3-0.6B](https://huggingface.co/Qwen/Qwen3-0.6B)
 
 ## Model Details
@@ -63,7 +64,7 @@ You can load this model directly using `transformers`.
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
-model_id = "coolpoodle/Qwen3-0.6B-Looped"
+model_id = "thecoderwithHat/Qwen3-0.6B-Looped"
 
 print("Loading model...")
 # trust_remote_code=True is essential for the custom architecture
@@ -145,6 +146,14 @@ written as JSON Lines to the results path.
 | --- | ---: | ---: |
 | Base Qwen3-0.6B | 5/164 | 3.05% |
 | Loop attention final checkpoint | 11/164 | 6.71% |
+
+```mermaid
+xychart-beta
+    title "HumanEval pass@1 (greedy)"
+    x-axis ["Base Qwen3-0.6B", "Loop checkpoint"]
+    y-axis "Pass rate (%)" 0 --> 8
+    bar [3.05, 6.71]
+```
 
 Under this deterministic protocol, the loop checkpoint passed six more
 problems (+3.66 percentage points, about 2.2x the baseline rate). One loop
