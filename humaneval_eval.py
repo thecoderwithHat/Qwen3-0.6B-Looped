@@ -9,11 +9,15 @@ import uuid
 from pathlib import Path
 from typing import Any
 
-
-DEFAULT_BASE_MODEL = "Qwen/Qwen3-0.6B"
-DEFAULT_LOOP_CHECKPOINT = Path(__file__).with_name(
-    "Qwen3-0.6B-Looped-Run2-Final.bin"
+from benchmark_utils import (
+    DEFAULT_BASE_MODEL,
+    DEFAULT_LOOP_CHECKPOINT,
+    append_result,
+    load_base_model,
+    load_loop_model,
+    select_device,
 )
+
 DEFAULT_DATASET = "openai/openai_humaneval"
 DEFAULT_DOCKER_IMAGE = "python:3.11-slim"
 
@@ -201,38 +205,6 @@ def load_humaneval(dataset_id: str, limit: int | None) -> list[dict[str, Any]]:
     return rows
 
 
-def _select_device(torch: Any, requested: str) -> Any:
-    if requested == "auto":
-        return torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    return torch.device(requested)
-
-
-def _load_base_model(model_id: str, device: Any, dtype: Any) -> Any:
-    from transformers import AutoModelForCausalLM
-
-    return AutoModelForCausalLM.from_pretrained(
-        model_id,
-        torch_dtype=dtype,
-    ).to(device).eval()
-
-
-def _load_loop_model(
-    model_id: str, checkpoint: Path, device: Any, dtype: Any
-) -> Any:
-    import torch
-    from modeling_qwen_loop import Qwen3LoopForCausalLM
-
-    model = Qwen3LoopForCausalLM.from_pretrained(
-        model_id,
-        torch_dtype=dtype,
-    )
-    state_dict = torch.load(checkpoint, map_location="cpu", weights_only=True)
-    if not isinstance(state_dict, dict):
-        raise RuntimeError(f"Checkpoint {checkpoint} does not contain a state dict.")
-    model.load_state_dict(state_dict, strict=True)
-    return model.to(device).eval()
-
-
 def _generate_base(
     model: Any, tokenizer: Any, prompt: str, device: Any, max_new_tokens: int
 ) -> str:
@@ -275,13 +247,6 @@ def _generate_loop_active(
     )
 
 
-def _append_result(path: Path, row: dict[str, Any]) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("a", encoding="utf-8") as output:
-        output.write(json.dumps(row, ensure_ascii=False) + "\n")
-        output.flush()
-
-
 def evaluate_model(
     name: str,
     model: Any,
@@ -300,7 +265,7 @@ def evaluate_model(
             problem, completion, args.docker_image, args.execution_timeout
         )
         passed += int(result["passed"])
-        _append_result(
+        append_result(
             args.results,
             {
                 "record_type": "result",
@@ -350,14 +315,14 @@ def main() -> int:
         import torch
         from transformers import AutoTokenizer
 
-        device = _select_device(torch, args.device)
+        device = select_device(torch, args.device)
         dtype = torch.float16 if device.type == "cuda" else torch.float32
         tokenizer = AutoTokenizer.from_pretrained(
             args.base_model
         )
         args.results.parent.mkdir(parents=True, exist_ok=True)
         args.results.write_text("", encoding="utf-8")
-        _append_result(
+        append_result(
             args.results,
             {
                 "record_type": "metadata",
@@ -372,7 +337,7 @@ def main() -> int:
             },
         )
 
-        base_model = _load_base_model(args.base_model, device, dtype)
+        base_model = load_base_model(args.base_model, device, dtype)
         base_passed, total = evaluate_model(
             "base", base_model, tokenizer, problems, device, args
         )
@@ -380,7 +345,7 @@ def main() -> int:
         if device.type == "cuda":
             torch.cuda.empty_cache()
 
-        loop_model = _load_loop_model(
+        loop_model = load_loop_model(
             args.base_model, args.loop_checkpoint, device, dtype
         )
         loop_passed, loop_total = evaluate_model(

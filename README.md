@@ -164,4 +164,38 @@ statistical estimate for sampled generation. The comparison is against the
 trained final checkpoint, so it does not isolate loop attention from other
 checkpoint training effects.
 
+## ARC-Challenge Benchmark
+
+Run the full ARC-Challenge test split with the project virtual environment:
+
+```powershell
+.\.venv\Scripts\python.exe arc_challenge_eval.py --device cuda --results arc_challenge_results.jsonl
+```
+
+The evaluator uses `allenai/ai2_arc` with the `ARC-Challenge` configuration
+(1,172 test questions). Each prompt includes the question and all labeled
+choices. It ranks answer texts by summed token log-likelihood; both models use
+the same scoring protocol, and the loop model runs with `use_cache=False` to
+activate loop attention. Per-question predictions and choice scores are saved
+to `arc_challenge_results.jsonl`.
+
+### Results
+
+| Model | Correct | Accuracy |
+| --- | ---: | ---: |
+| Base Qwen3-0.6B | 419/1172 | 35.75% |
+| Loop attention final checkpoint | 423/1172 | 36.09% |
+
+```mermaid
+xychart-beta
+    title "ARC-Challenge accuracy"
+    x-axis ["Base Qwen3-0.6B", "Loop checkpoint"]
+    y-axis "Accuracy (%)" 0 --> 40
+    bar [35.75, 36.09]
+```
+
+The loop checkpoint answered four more questions correctly (+0.34 percentage
+points). This is a small, single-run difference, not evidence of statistical
+significance or an isolated causal effect of loop attention; the comparison is
+against the trained final checkpoint.
 
