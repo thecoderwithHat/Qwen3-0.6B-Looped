@@ -1,0 +1,67 @@
+# Virtual environment
+.venv/
+venv/
+env/
+ENV/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+parts/
+var/
+sdist/
+dist-registry/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Checkpoints and model weights (exclude all training checkpoints)
+training&checkpoints/
+checkpoints/
+checkpoint*/
+epoch_*/
+*.bin
+*.pt
+*.safetensors
+pytorch_model.bin*
+model.safetensors*
+adapter_model*
+*gate_projections*
+
+# Run directories with checkpoints
+run*/
+*/run*/
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Jupyter notebook checkpoints
+.ipynb_checkpoints
+
+# Environment files
+.env
+.env.local
+.env.*.local

@@ -1,0 +1,6 @@
+# Install CUDA torch from PyTorch index (not PyPI):
+# pip install torch --index-url https://download.pytorch.org/whl/cu128
+torch
+transformers==5.26.0
+datasets==2.19.2
+tqdm==4.70.1
